@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2e9">
+  <meta name="description" content="楓星潛能分析計算器：輸入裝備與角色面板，比較潛能替換對打王期望 DPS 的影響。">
+  <title>楓星 · 潛能研究室</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+  <script src="calculator.js?v=1.0.0" defer></script>
+  <script src="app.js?v=1.0.0" defer></script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#ffe292"/><stop offset="1" stop-color="#df9b22"/></linearGradient>
+      <linearGradient id="mint" x2=".5" y2="1"><stop stop-color="#b5e389"/><stop offset="1" stop-color="#5aaf42"/></linearGradient>
+      <linearGradient id="blue" x2=".5" y2="1"><stop stop-color="#b7e5f6"/><stop offset="1" stop-color="#438fae"/></linearGradient>
+      <linearGradient id="rose" x2=".5" y2="1"><stop stop-color="#f6af90"/><stop offset="1" stop-color="#da6d4d"/></linearGradient>
+      <symbol id="i-leaf" viewBox="0 0 48 48"><path d="m24 3 5 12 6-5-1 11 11-4-6 11 6 3-17 6-2 9h-4l1-10L5 31l7-4-7-10 12 4-2-11 7 5Z" fill="currentColor"/></symbol>
+      <symbol id="i-star" viewBox="0 0 48 48"><path d="m24 5 5.8 12 13.2 2-9.5 9.3 2.2 13.2L24 35.2l-11.7 6.3 2.2-13.2L5 19l13.2-2Z" fill="url(#gold)" stroke="#a98549" stroke-width="2"/></symbol>
+      <symbol id="i-hat" viewBox="0 0 48 48"><path d="m13 33 6-13 6-15 5 12 3 17" fill="url(#blue)" stroke="#688699" stroke-width="2"/><path d="m11 32 25-1 7 7c-10 7-29 7-38 0Z" fill="url(#blue)" stroke="#688699" stroke-width="2"/><path d="m15 27 17-1 2 6-21 1Z" fill="url(#gold)" stroke="#ad925d" stroke-width="1.5"/><path d="m26 11 1 4 4 1-4 1-1 4-1-4-4-1 4-1Z" fill="#fff4c7"/></symbol>
+      <symbol id="i-weapon" viewBox="0 0 48 48"><path d="m19 30 3-7L38 5l6-1-1 7-19 19Z" fill="url(#blue)" stroke="#718d9d" stroke-width="2"/><path d="m25 24 15-17" fill="none" stroke="#f9ffff" stroke-width="2"/><path d="m15 24 13 13 4-4-14-13Z" fill="url(#gold)" stroke="#ad874e" stroke-width="2"/><path d="m18 31 5 5-11 10-6-6Z" fill="#ad8571" stroke="#856656" stroke-width="2"/><path d="m8 36 7 7" stroke="#e7c59c" stroke-width="2"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 48 48"><path d="M24 4 41 11l-2 18c-3 7-8 12-15 16-7-4-12-9-15-16L7 11Z" fill="url(#gold)" stroke="#a98752" stroke-width="2"/><path d="m24 10 11 5-2 12c-2 5-5 9-9 12-4-3-7-7-9-12l-2-12Z" fill="url(#mint)" stroke="#88a177" stroke-width="1.5"/><path d="m24 16 5 9-5 8-5-8Z" fill="#fff6d7"/></symbol>
+      <symbol id="i-emblem" viewBox="0 0 48 48"><path d="m9 9 15 4 15-4v29l-15 5-15-5Z" fill="url(#blue)" stroke="#718d9d" stroke-width="2"/><path d="M24 14v27M12 7l12 4 12-4v26l-12 5-12-5Z" fill="#f8f2d9" stroke="#ab9f7b" stroke-width="1.5"/><path d="m24 18 3 5 6 1-4 4 1 6-6-3-6 3 1-6-4-4 6-1Z" fill="url(#gold)" stroke="#b89b5c"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 48 48"><path d="M24 41S5 31 5 18C5 6 20 3 24 14c4-11 19-8 19 4 0 13-19 23-19 23Z" fill="url(#rose)" stroke="#b27d70" stroke-width="2"/><path d="m12 24 7-1 3-7 5 14 3-7h7" stroke="#fff2de" stroke-width="2.5" fill="none"/><path d="m12 9-3-3m29 3 3-3" stroke="#d6b165" stroke-width="2"/></symbol>
+      <symbol id="i-badge" viewBox="0 0 48 48"><path d="m12 27-3 16 11-5 4 5 4-6 11 6-4-17" fill="url(#rose)" stroke="#b68777" stroke-width="2"/><circle cx="24" cy="20" r="16" fill="url(#gold)" stroke="#ad8b4f" stroke-width="2"/><path d="m24 8 4 8 9 1-7 6 2 9-8-4-8 4 2-9-7-6 9-1Z" fill="#fff5d6" stroke="#c3a15f" stroke-width="1.5"/></symbol>
+      <symbol id="i-medal" viewBox="0 0 48 48"><path d="m10 4 8 20h12l8-20H27l-3 10-3-10Z" fill="url(#blue)" stroke="#7893a1" stroke-width="2"/><circle cx="24" cy="31" r="13" fill="url(#gold)" stroke="#b09157" stroke-width="2"/><path d="m24 21 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="#fef1bb" stroke="#bca065"/></symbol>
+      <symbol id="i-face" viewBox="0 0 48 48"><path d="M7 25c-6-7 5-17 17-7 12-10 23 0 17 7-4 5-11 5-17 1-6 4-13 4-17-1Z" fill="url(#rose)" stroke="#b0877c" stroke-width="2"/><path d="M10 23h8m12 0h8" stroke="#fff4e2" stroke-width="3" stroke-linecap="round"/><path d="m6 21-3-3m39 3 3-3" stroke="#ad8a77" stroke-width="2"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 48 48"><g fill="url(#blue)" stroke="#899493" stroke-width="2"><rect x="5" y="17" width="15" height="15" rx="5"/><rect x="28" y="17" width="15" height="15" rx="5"/></g><path d="M20 22c3-3 5-3 8 0M5 22 2 14m41 8 3-8" fill="none" stroke="#b19362" stroke-width="3"/><path d="m10 21 5 7m18-7 5 7" stroke="#edf6f3" stroke-width="2"/></symbol>
+      <symbol id="i-ring" viewBox="0 0 48 48"><ellipse cx="24" cy="29" rx="13" ry="14" fill="none" stroke="#b48e4e" stroke-width="7"/><ellipse cx="24" cy="29" rx="13" ry="14" fill="none" stroke="url(#gold)" stroke-width="4"/><path d="m14 11 5-7h10l5 7-10 12Z" fill="url(#blue)" stroke="#809ca9" stroke-width="2"/><path d="m19 5 5 16 5-16m-14 7h18" stroke="#e6f3f3" stroke-width="1.3" fill="none"/></symbol>
+      <symbol id="i-pocket" viewBox="0 0 48 48"><path d="m11 14 4-7h18l4 7-2 5c9 11 8 24-11 24S4 30 13 19Z" fill="url(#gold)" stroke="#aa8b5e" stroke-width="2"/><path d="M13 17h22M23 17l-6 11m8-11 8 12" stroke="#957c51" stroke-width="2" fill="none"/><path d="m23 24 3 5 6 1-4 4 1 5-6-3-5 3 1-5-4-4 6-1Z" fill="#fff1bb"/></symbol>
+      <symbol id="i-earrings" viewBox="0 0 48 48"><path d="M12 21V10a6 6 0 0 1 12 0m12 11V10a6 6 0 0 0-12 0" fill="none" stroke="#b79758" stroke-width="3"/><path d="m12 18 7 12-7 12-7-12Zm24 0 7 12-7 12-7-12Z" fill="url(#mint)" stroke="#84a27d" stroke-width="2"/><path d="M12 25v10m24-10v10" stroke="#f0f6d9" stroke-width="2"/></symbol>
+      <symbol id="i-shoulder" viewBox="0 0 48 48"><path d="M6 32C3 18 14 8 27 9c9 1 16 11 16 23l-12 8-14-4Z" fill="url(#blue)" stroke="#778b98" stroke-width="2"/><path d="M7 26c11-7 23-6 35 1L30 35l-14-3Z" fill="url(#gold)" stroke="#b29b67" stroke-width="2"/><circle cx="28" cy="18" r="4" fill="#f4f0d2"/></symbol>
+      <symbol id="i-cape" viewBox="0 0 48 48"><path d="m17 6 7 5 7-5 12 35c-12-4-25 6-38 0Z" fill="url(#rose)" stroke="#aa8074" stroke-width="2"/><path d="m17 6 7 9 7-9m-7 10-7 22m8-22 9 19" fill="none" stroke="#efccba" stroke-width="2"/><path d="m18 9 6 6 6-6" fill="none" stroke="#d9b969" stroke-width="4"/><circle cx="24" cy="15" r="3" fill="#fff1bd"/></symbol>
+      <symbol id="i-top" viewBox="0 0 48 48"><path d="m15 7 9 4 9-4 12 13-9 7-3-5 2 20H13l2-20-3 5-9-7Z" fill="url(#mint)" stroke="#849a72" stroke-width="2"/><path d="m17 8 7 9 7-9M24 17v24M14 33h20" fill="none" stroke="#ecedc0" stroke-width="3"/><circle cx="27" cy="23" r="1.5" fill="#a18950"/><circle cx="27" cy="29" r="1.5" fill="#a18950"/></symbol>
+      <symbol id="i-pendant" viewBox="0 0 48 48"><path d="M9 5c-1 17 4 23 15 29C35 28 40 22 39 5" fill="none" stroke="#b29359" stroke-width="3"/><path d="M12 5c0 14 2 20 12 26C34 25 36 19 36 5" fill="none" stroke="#ecd391" stroke-width="2"/><path d="m24 26 10 9-10 10-10-10Z" fill="url(#rose)" stroke="#b19561" stroke-width="2"/><path d="m24 30 5 5-5 6-5-6Z" fill="#f9e5c5"/></symbol>
+      <symbol id="i-gloves" viewBox="0 0 48 48"><path d="M13 39 7 24c-2-5 3-7 6-2V9c0-5 6-5 6 0V6c0-5 6-5 6 0v2c0-5 6-5 6 0v5c0-5 6-5 6 0v15l-7 11Z" fill="url(#gold)" stroke="#b29665" stroke-width="2"/><path d="M13 36h20v9H13Z" fill="url(#mint)" stroke="#849c77" stroke-width="2"/><path d="M19 12v10m6-12v12m6-8v8" stroke="#c3a573" stroke-width="1.5"/></symbol>
+      <symbol id="i-bottom" viewBox="0 0 48 48"><path d="M12 5h24l3 37H26l-2-19-3 19H8Z" fill="url(#blue)" stroke="#7c919d" stroke-width="2"/><path d="M12 7h24v6H12Z" fill="url(#gold)" stroke="#b59b6e" stroke-width="1.5"/><path d="M26 13v6m-15 17h10m5 0h12" stroke="#d0e2e1" stroke-width="2"/></symbol>
+      <symbol id="i-belt" viewBox="0 0 48 48"><path d="M4 16c11 4 29 4 40 0v16c-11 4-29 4-40 0Z" fill="#b9a184" stroke="#8e7e6a" stroke-width="2"/><rect x="16" y="17" width="17" height="19" rx="3" fill="url(#gold)" stroke="#a68c58" stroke-width="2"/><rect x="21" y="22" width="7" height="9" rx="1" fill="#a58b6d"/><path d="M25 26h8" stroke="#fff0b8" stroke-width="2"/><circle cx="10" cy="25" r="1.5" fill="#806d55"/></symbol>
+      <symbol id="i-shoes" viewBox="0 0 48 48"><path d="m11 5 13 2-2 20 13 5c5 2 6 8 1 10H7V29Z" fill="url(#rose)" stroke="#a98070" stroke-width="2"/><path d="M8 36h30v7H6Z" fill="#b29974" stroke="#948163" stroke-width="2"/><path d="m10 6 15 2-1 7-15-2Z" fill="url(#gold)" stroke="#b29a68" stroke-width="1.5"/><path d="m18 20 7 1m-8 5 7 2m-4 4 7 2" stroke="#fbe5c8" stroke-width="2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m7 7 10 10M7 17 17 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <main class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark"><svg><use href="#i-leaf"/></svg></div>
+        <div><h1>楓星<span class="brand-dot">·</span>潛能研究室</h1><p>by der3318</p></div>
+        <span class="version-tag">v1.0.0</span>
+      </div>
+      <nav class="toolbar" aria-label="資料與說明">
+        <button class="button button-quiet" id="help-button" type="button"><span class="help-mark">?</span><span>說明</span></button>
+        <button class="button button-quiet" id="reset-button" type="button">重設</button>
+        <span class="toolbar-divider"></span>
+        <button class="button" id="import-button" type="button"><svg><use href="#i-upload"/></svg>匯入</button>
+        <button class="button button-primary" id="export-button" type="button"><svg><use href="#i-download"/></svg>匯出角色</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden>
+      </nav>
+    </header>
+
+    <section class="baseline-strip" aria-label="裝備與其他來源加總">
+      <div class="strip-heading"><svg><use href="#i-leaf"/></svg><span>角色基準<small>裝備＋其他來源</small></span></div>
+      <div class="summary-stat"><span>基礎攻擊力 <button class="info" type="button" data-help="attack" aria-label="基礎攻擊力說明">?</button></span><strong id="sum-base-attack">—</strong><small id="sum-total-attack">物攻或魔攻</small></div>
+      <div class="summary-stat"><span>攻擊加成</span><strong id="sum-attack-pct">—</strong><small>攻擊 % 加總</small></div>
+      <div class="summary-stat"><span>主屬加成 <span class="summary-inclusion">（已含全屬 %）</span></span><strong id="sum-main-pct">—</strong><small id="sum-base-main">回推基礎主屬 —</small></div>
+      <div class="summary-stat"><span>副屬加成 <span class="summary-inclusion">（已含全屬 %）</span></span><strong id="sum-sub-pct">—</strong><small id="sum-base-sub">回推基礎副屬 —</small></div>
+    </section>
+
+    <div class="workspace">
+      <section class="game-window equipment-window" aria-labelledby="equipment-title">
+        <div class="window-header"><h2 id="equipment-title"><span class="window-dot"></span>裝備欄</h2></div>
+        <div class="tabs equipment-tabs" role="tablist" aria-label="裝備與加成來源">
+          <button id="tab-equipment" type="button" role="tab" aria-selected="true" aria-controls="pane-equipment" data-tab-group="equipment" data-tab="equipment">裝備</button>
+          <button id="tab-sources" type="button" role="tab" aria-selected="false" aria-controls="pane-sources" tabindex="-1" data-tab-group="equipment" data-tab="sources">其他來源</button>
+        </div>
+        <div id="pane-equipment" class="equipment-body equipment-pane" role="tabpanel" aria-labelledby="tab-equipment">
+          <div class="equipment-intro">
+            <div class="equipment-display-controls"><label for="equipment-view">顯示</label><select id="equipment-view" aria-label="裝備欄目前顯示項目"><option value="icon">圖示</option><option value="baseAttack">基礎攻擊</option><option value="attackPct">攻擊 %</option><option value="mainStatPct">主屬（含全屬）</option><option value="subStatPct">副屬（含全屬）</option></select><button id="equipment-playback" class="text-button" type="button" aria-pressed="true">暫停</button></div>
+            <span id="equipment-count" class="tiny-badge">—</span>
+          </div>
+          <div id="equipment-grid" class="equipment-grid" role="group" data-view="icon" data-transitioning="false" aria-label="裝備部位，支援方向鍵移動"></div>
+          <section class="slot-editor" aria-labelledby="slot-title">
+            <div class="slot-editor-heading"><div><span class="selected-dot"></span><h3 id="slot-title">武器</h3></div><span>目前數值</span></div>
+            <div id="slot-fields" class="slot-fields"></div>
+          </section>
+          <p class="panel-footnote equipment-note">依目前裝備與常駐狀態填寫；物理填物攻，魔法填魔攻。</p>
+        </div>
+        <div id="pane-sources" class="equipment-sources equipment-pane" role="tabpanel" aria-labelledby="tab-sources" hidden>
+          <p class="tab-description">裝備以外的加成填在這裡，<strong class="notice-strong">不要重複計入裝備</strong>。</p>
+          <div class="source-table-wrap"><table class="source-table"><caption class="sr-only">其他來源加成</caption><thead><tr><th scope="col">來源</th><th scope="col">基礎攻擊</th><th scope="col">攻擊 %</th><th scope="col">全屬 %</th></tr></thead><tbody id="source-rows"></tbody></table></div>
+          <p class="inset-note">寵物含寵裝；祝福只填實際生效的基礎攻擊。</p>
+        </div>
+      </section>
+
+      <section class="game-window character-window" aria-labelledby="character-title">
+        <div class="window-header"><h2 id="character-title"><span class="window-dot green"></span>角色能力</h2><span id="profile-badge" class="tiny-badge">示範資料</span></div>
+        <div class="tabs character-tabs" role="tablist" aria-label="角色資料分類">
+          <button id="tab-panel" type="button" role="tab" aria-selected="true" aria-controls="pane-panel" data-tab-group="character" data-tab="panel">角色面板</button>
+          <button id="tab-extras" type="button" role="tab" aria-selected="false" aria-controls="pane-extras" tabindex="-1" data-tab-group="character" data-tab="extras">面板外效果</button>
+        </div>
+        <div class="character-body">
+          <div id="pane-panel" class="character-pane" role="tabpanel" aria-labelledby="tab-panel">
+            <label class="profile-field"><span>角色名稱</span><input id="character-name" data-bind="character.name" type="text" maxlength="120" autocomplete="off" aria-label="角色名稱"></label>
+            <div class="primary-stats">
+              <label class="primary-stat"><span>總主屬值 <button class="info" type="button" data-help="stats" aria-label="主副屬輸入說明">?</button></span><input id="panel-main" data-bind="character.totalMainStat" type="number" min="1" step="any" inputmode="decimal" aria-label="面板總主屬值"></label>
+              <label class="primary-stat secondary"><span>總副屬值</span><input id="panel-sub" data-bind="character.totalSubStat" type="number" min="1" step="any" inputmode="decimal" aria-label="面板總副屬值"></label>
+            </div>
+            <div class="stat-fields">
+              <label class="field"><span>傷害</span><span class="number-input"><input data-bind="character.damagePct" type="number" min="0" step="any" inputmode="decimal" aria-label="面板傷害百分比"><span>%</span></span></label>
+              <label class="field"><span>BOSS 攻擊力</span><span class="number-input"><input data-bind="character.bossDamagePct" type="number" min="0" step="any" inputmode="decimal" aria-label="面板 BOSS 攻擊力百分比"><span>%</span></span></label>
+              <label class="field"><span>無視防禦 <button class="info" type="button" data-help="ignore" aria-label="無視防禦說明">?</button></span><span class="number-input"><input data-bind="character.ignoreDefensePct" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="面板無視防禦百分比"><span>%</span></span></label>
+              <label class="field"><span>爆擊率</span><span class="number-input"><input data-bind="character.critRatePct" type="number" min="0" max="100" step="any" inputmode="decimal" aria-label="面板爆擊率百分比"><span>%</span></span></label>
+              <label class="field"><span>最小爆傷 <button class="info" type="button" data-help="critical" aria-label="爆擊傷害說明">?</button></span><span class="number-input"><input data-bind="character.critMinPct" type="number" min="100" step="any" inputmode="decimal" aria-label="面板最小爆擊傷害百分比"><span>%</span></span></label>
+              <label class="field"><span>最大爆傷</span><span class="number-input"><input data-bind="character.critMaxPct" type="number" min="100" step="any" inputmode="decimal" aria-label="面板最大爆擊傷害百分比"><span>%</span></span></label>
+            </div>
+          </div>
+          <div id="pane-extras" class="character-pane" role="tabpanel" aria-labelledby="tab-extras" hidden>
+            <p class="tab-description">只填<strong class="notice-strong">尚未反映在面板</strong>的效果，避免重複計算。</p>
+            <div class="stat-fields extra-additive">
+              <label class="field"><span>額外傷害</span><span class="number-input"><input data-bind="extras.damagePct" type="number" min="0" step="any" inputmode="decimal" aria-label="面板外額外傷害百分比"><span>%</span></span></label>
+              <label class="field"><span>額外 BOSS 攻擊力</span><span class="number-input"><input data-bind="extras.bossDamagePct" type="number" min="0" step="any" inputmode="decimal" aria-label="面板外額外 BOSS 攻擊力百分比"><span>%</span></span></label>
+            </div>
+            <div class="subsection-heading"><h3>獨立無視防禦</h3><button class="info" type="button" data-help="ignore" aria-label="獨立無視計算說明">?</button></div>
+            <div id="extra-ignore-list" class="extra-ignore-list"></div>
+            <button class="button add-source-button" id="add-ignore-button" type="button"><svg><use href="#i-plus"/></svg>新增無視來源</button>
+            <p class="inset-note">例如降魔咒、技能或其他系統；每一項分開填，剩餘防禦會逐項相乘。</p>
+          </div>
+          <section class="boss-card" aria-labelledby="boss-title">
+            <div class="boss-card-top"><h3 id="boss-title">目標 BOSS</h3><span>防禦力可超過 100%</span></div>
+            <div class="boss-fields">
+              <input data-bind="boss.name" type="text" maxlength="120" autocomplete="off" aria-label="目標 BOSS 名稱">
+              <label class="number-input"><input id="boss-defense" data-bind="boss.defensePct" type="number" min="0" step="any" inputmode="decimal" aria-label="目標 BOSS 防禦百分比"><span>%</span></label>
+            </div>
+            <div class="boss-bottom"><span>目前有效無視 <strong id="effective-ignore">—</strong></span><span>可造成傷害 <strong id="defense-factor">—</strong></span></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="game-window analysis-window" aria-labelledby="analysis-title">
+        <div class="window-header"><h2 id="analysis-title"><span class="window-dot amber"></span>潛能試算</h2></div>
+        <div class="tabs analysis-tabs" role="tablist" aria-label="潛能分析方式">
+          <button id="tab-combined" type="button" role="tab" aria-selected="true" aria-controls="pane-combined" data-tab-group="analysis" data-tab="combined">合併替換方案</button>
+          <button id="tab-individual" type="button" role="tab" aria-selected="false" aria-controls="pane-individual" tabindex="-1" data-tab-group="analysis" data-tab="individual">個別效益表</button>
+        </div>
+        <div id="pane-combined" class="analysis-pane combined-pane" role="tabpanel" aria-labelledby="tab-combined">
+          <section id="result-card" class="result-card" data-state="neutral" aria-label="合併試算結果">
+            <div class="result-copy"><span class="eyebrow">相較目前角色的期望 DPS <button id="dps-help-button" class="info" data-help="dps" type="button" aria-label="期望 DPS 說明">?</button></span><div id="result-value" class="result-value" aria-live="polite" aria-atomic="true">—</div><p id="result-description">準備計算中</p><p class="result-mechanics-note" data-crit-mechanics-note></p></div>
+            <div class="result-illustration" aria-hidden="true"><svg><use href="#i-leaf"/></svg><span class="spark s1">✦</span><span class="spark s2">✧</span></div>
+            <button id="breakdown-button" class="result-details" type="button" disabled>計算明細 <span>↗</span></button>
+          </section>
+          <div class="scenario-heading"><h3>潛能變動 <span id="scenario-count">0</span></h3><button class="text-button" id="clear-scenario" type="button">清空方案</button></div>
+          <div id="scenario-list" class="scenario-list"></div>
+          <section class="potential-builder" aria-labelledby="builder-title">
+            <div class="builder-heading"><h3 id="builder-title">加入潛能變動</h3><span>負數移除 · 正數增加</span></div>
+            <div class="builder-main"><label class="sr-only" for="builder-effect">潛能種類</label><select id="builder-effect"></select><div class="line-stepper"><button id="builder-minus" type="button" aria-label="減少排數，略過 0">−</button><input id="builder-lines" type="number" value="1" min="-6" max="6" step="1" inputmode="numeric" aria-label="要加入的潛能排數"><button id="builder-plus" type="button" aria-label="增加排數，略過 0">＋</button><span>排</span></div></div>
+            <div class="builder-bottom"><div class="potential-values"><div id="builder-presets" class="preset-buttons"></div><label class="custom-value"><span>自訂</span><input id="builder-value" type="number" min="0" step="any" inputmode="decimal" aria-label="每排潛能數值"><span id="builder-unit">%</span></label></div><button class="button button-add" id="add-potential" type="button"><svg><use href="#i-plus"/></svg>加入</button></div>
+            <p id="builder-error" class="inline-error" role="status" hidden></p>
+          </section>
+          <p class="panel-footnote">先移除舊潛能、再加入新潛能，直接看完整替換效果。</p>
+        </div>
+        <div id="pane-individual" class="analysis-pane individual-pane" role="tabpanel" aria-labelledby="tab-individual" hidden>
+          <div class="individual-heading"><p><strong id="individual-mode-label">單排比較</strong>，每格都獨立對照目前角色。</p><div class="effect-groups" role="group" aria-label="潛能分類"><button type="button" data-effect-group="boss" aria-pressed="true">特殊</button><button type="button" data-effect-group="attack" aria-pressed="false">攻擊</button><button type="button" data-effect-group="stats" aria-pressed="false">屬性</button><button type="button" data-effect-group="critical" aria-pressed="false">爆擊</button></div></div>
+          <div class="individual-controls"><label><span class="sr-only">比較的潛能種類</span><select id="individual-effect"></select></label><div class="range-toggle" role="group" aria-label="比較排數方向"><button id="range-positive" type="button" aria-pressed="true" data-range="positive">增加</button><button id="range-negative" type="button" aria-pressed="false" data-range="negative">移除</button></div></div>
+          <div id="individual-table" class="individual-table-wrap"></div>
+          <label class="individual-custom"><span id="individual-custom-label">自訂潛能 %</span><span class="number-input"><input id="individual-custom-value" type="number" min="0" step="any" inputmode="decimal" aria-label="個別效益表自訂每排數值"><span id="individual-unit">%</span></span></label>
+          <div class="matrix-legend"><span><i class="legend-dot gain"></i>提升</span><span><i class="legend-dot loss"></i>降低</span><span>— 不可行／資料不足</span></div>
+          <p class="inset-note">點選結果可加入合併方案；點選「—」可查看原因。</p>
+        </div>
+      </section>
+    </div>
+
+    <footer class="app-footer"><p><span class="footer-star">✦</span>依面板值估算；取整與未顯示的溢出值可能造成誤差。<button class="text-button" id="formula-button" type="button">計算規則</button></p><span id="save-status" class="save-status" role="status">資料僅保存在此瀏覽器</span></footer>
+    <noscript><div class="noscript-warning">請啟用瀏覽器的腳本功能後重新載入計算器。</div></noscript>
+  </main>
+
+  <dialog id="help-start-dialog" class="dialog help-dialog" aria-labelledby="help-start-title">
+    <div class="dialog-header"><h2 id="help-start-title">潛能研究室使用說明</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉使用說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content">
+      <ol class="help-steps"><li>左側填目前裝備，切到「其他來源」填套裝、技能與增益等加成。</li><li>中間填角色面板、面板外效果與目標 BOSS。</li><li>右側用負排數移除舊潛能、正排數加入新潛能，查看完整替換效果。</li></ol>
+      <p>裝備欄會自動輪播圖示與各項數值，也能暫停並手動選擇顯示項目。示範數值僅供操作參考。</p>
+      <div class="help-actions"><button class="button" data-help="attack" type="button">攻擊力</button><button class="button" data-help="stats" type="button">主副屬</button><button class="button" data-help="ignore" type="button">無視防禦</button><button class="button" data-help="critical" type="button">爆擊</button><button class="button" data-help="dps" type="button">期望 DPS</button><button class="button" data-help="formula" type="button">計算規則</button><button class="button" data-help="storage" type="button">資料儲存</button></div>
+    </div>
+  </dialog>
+  <dialog id="help-attack-dialog" class="dialog help-dialog" aria-labelledby="help-attack-title">
+    <div class="dialog-header"><h2 id="help-attack-title">基礎攻擊力與攻擊加成</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉攻擊力說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>裝備與其他來源的基礎攻擊力會先加總，再套用攻擊百分比。</p><div class="formula">總攻擊力＝基礎攻擊力合計 ×（1＋攻擊加成）</div><p><strong class="help-highlight">物理職業填物攻，魔法職業填魔攻</strong>，請勿將兩者混加，也不要重複填入同一來源。</p></div>
+  </dialog>
+  <dialog id="help-stats-dialog" class="dialog help-dialog" aria-labelledby="help-stats-title">
+    <div class="dialog-header"><h2 id="help-stats-title">主副屬輸入與回推</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉主副屬說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>請填遊戲面板顯示的<strong class="help-highlight">總主屬值與總副屬值</strong>，工具會根據上方的主副屬加成回推基礎值。</p><div class="formula">基礎主屬＝面板總主屬 ÷（1＋主屬加成）<br>基礎副屬＝面板總副屬 ÷（1＋副屬加成）</div><p>試算時固定原始基礎值，再套用潛能變動。回推值顯示四捨五入整數，實際計算仍保留小數。</p></div>
+  </dialog>
+  <dialog id="help-ignore-dialog" class="dialog help-dialog" aria-labelledby="help-ignore-title">
+    <div class="dialog-header"><h2 id="help-ignore-title">無視防禦如何計算</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉無視防禦說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>各項無視會將<strong class="help-highlight">剩餘防禦逐項相乘</strong>，不能直接相加。面板外的無視請分項填寫。</p><div class="formula">BOSS 防禦 80%，搭配 30% 與 40% 無視：<br>可造成傷害＝1−0.8×0.7×0.6＝66.4%</div><p>移除一排 30% 無視會將剩餘防禦除以 0.7。請確認被移除的效果已包含在目前角色；移除 100% 無視但缺少其他來源資料時，會顯示「資料不足」。</p></div>
+  </dialog>
+  <dialog id="help-critical-dialog" class="dialog help-dialog" aria-labelledby="help-critical-title">
+    <div class="dialog-header"><h2 id="help-critical-title">爆擊率與爆擊傷害</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉爆擊說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>爆傷請填面板完整數值：顯示 <strong class="help-highlight">123% 就填 123</strong>，不是 23。</p><div class="formula">平均爆傷＝（最小爆傷＋最大爆傷）÷2<br>例如爆率 50%、平均爆傷 138%，<br>期望傷害就是未爆擊時的 119%。</div><p>爆率最高計入 100%。大小爆傷皆須至少 100%；兩者大小交錯時仍直接取平均。</p></div>
+  </dialog>
+  <dialog id="help-dps-dialog" class="dialog help-dialog" aria-labelledby="help-dps-title">
+    <div class="dialog-header"><h2 id="help-dps-title">期望 DPS 是什麼？</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉期望 DPS 說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>DPS 是「每秒造成的傷害」；<strong class="help-highlight">期望 DPS</strong> 是把爆擊等機率效果平均考慮後的每秒輸出。</p><p>這裡顯示的是<strong class="help-highlight">相較目前角色的增減幅度</strong>，不是實際傷害數字。例如提升 10%，代表在相同技能、攻速與其他戰鬥條件下，平均輸出預期多一成，不代表每一擊都固定增加一成。</p><p class="inset-note" data-crit-mechanics-note></p><p><strong class="help-highlight">最直接的感受就是武陵分數的增減幅度</strong>。</p><p>這是同條件下的比較參考，不保證實測分數完全等比變動。</p></div>
+  </dialog>
+  <dialog id="help-formula-dialog" class="dialog help-dialog" aria-labelledby="help-formula-title">
+    <div class="dialog-header"><h2 id="help-formula-title">結果與計算規則</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉計算規則"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>結果是<strong class="help-highlight">同一技能、同一攻速，且不考慮頂傷</strong>時，替換潛能帶來的期望輸出變化。</p><div class="formula">提升率＝（替換後期望傷害 ÷ 目前期望傷害−1）×100%</div><p>所有增減會先合併，再檢查下限：一般加成不可低於 0，基礎攻擊與主副屬不可低於 1，大小爆傷不可低於 100%。超出下限會標示不可行，不硬改成下限。</p><p>由能破防變為無法破防：<strong class="loss">−100%</strong>；由無法破防變為能破防：<strong class="gain">＋∞</strong>；前後都無法破防：0%。＋∞ 是相對零傷害的增幅，並非實際傷害無限大。</p></div>
+  </dialog>
+  <dialog id="help-storage-dialog" class="dialog help-dialog" aria-labelledby="help-storage-title">
+    <div class="dialog-header"><h2 id="help-storage-title">資料儲存與精度</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉資料儲存說明"><svg><use href="#i-close"/></svg></button></div>
+    <div class="dialog-content help-content"><p>資料只儲存在此瀏覽器，<strong class="help-highlight">不會上傳</strong>。跨裝置或換瀏覽器時，請先匯出，再於新環境匯入。</p><p>匯出檔包含角色、裝備、其他來源、面板外效果、BOSS 與試算方案。無效檔案不會覆蓋目前資料；更新網頁也不會自動取代你已儲存的角色。</p><p>結果依面板值估算，無法還原面板省略的小數或封頂前爆率。只在顯示時四捨五入，內部計算保留精度。</p></div>
+  </dialog>
+
+  <dialog id="breakdown-dialog" class="dialog breakdown-dialog" aria-labelledby="breakdown-title"><div class="dialog-header"><h2 id="breakdown-title">這個方案，改變了什麼？</h2><button class="icon-button" data-close-dialog type="button" aria-label="關閉計算明細"><svg><use href="#i-close"/></svg></button></div><div class="dialog-content" id="breakdown-content"></div></dialog>
+  <dialog id="reset-dialog" class="dialog small-dialog" aria-labelledby="reset-title"><div class="dialog-header"><h2 id="reset-title">重新開始</h2><button class="icon-button" data-close-dialog type="button" aria-label="取消重設"><svg><use href="#i-close"/></svg></button></div><div class="dialog-content"><p>這會取代目前角色、裝備與試算方案。若要保留，請先匯出角色資料。</p><div class="reset-options"><button id="load-example" class="button" type="button">載入示範資料</button><button id="start-empty" class="button button-primary" type="button">建立空白角色</button></div></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+</body>
+</html>
