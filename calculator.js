@@ -17,6 +17,7 @@ const MapleCalc = (() => {
     allStatPct: "全屬百分比",
   };
   const FORBIDDEN_KEYS = new Set(["__proto__", "prototype", "constructor"]);
+  const SCHEMA_VERSION = 2;
   const TOLERANCE = 1e-10;
   const LIMITS = Object.freeze({
     profileCharacters: 500000,
@@ -35,6 +36,7 @@ const MapleCalc = (() => {
     ["heart", "心臟", 0, 4],
     ["medal", "勳章", 1, 0],
     ["face", "臉飾", 1, 1],
+    ["title", "稱號", 1, 2],
     ["ring3", "戒指 3", 1, 3],
     ["ring4", "戒指 4", 1, 4],
     ["pocket", "口袋", 2, 0],
@@ -51,6 +53,7 @@ const MapleCalc = (() => {
     ["belt", "腰帶", 4, 2],
     ["ring1", "戒指 1", 4, 3],
     ["ring2", "戒指 2", 4, 4],
+    ["totem", "圖騰", 5, 0],
     ["shoes", "鞋子", 5, 2],
   ].map(([id, label, row, col]) => Object.freeze({
     id, label, row, col, icon: id.startsWith("ring") ? "ring" : id,
@@ -60,10 +63,9 @@ const MapleCalc = (() => {
     ["set", "套裝效果", ["baseAttack", "attackPct", "allStatPct"]],
     ["pets", "寵物與寵裝", ["baseAttack", "attackPct", "allStatPct"]],
     ["collection", "圖鑑", ["baseAttack", "attackPct", "allStatPct"]],
-    ["title", "稱號", ["baseAttack", "attackPct", "allStatPct"]],
     ["skills", "技能與增益", ["baseAttack", "attackPct"]],
     ["blessing", "精靈／女皇祝福", ["baseAttack"]],
-    ["link", "傳授", ["attackPct"]],
+    ["link", "傳授", ["baseAttack", "attackPct", "allStatPct"]],
     ["other", "其他來源", ["baseAttack", "attackPct", "allStatPct"]],
   ].map(([id, label, fields]) => Object.freeze({
     id, label, fields: Object.freeze(fields),
@@ -74,11 +76,11 @@ const MapleCalc = (() => {
     ["bossDamagePct", "BOSS 攻擊力", "%", [10, 20, 30, 40], 30, "boss"],
     ["ignoreDefensePct", "無視防禦", "%", [15, 30, 35, 40], 30, "boss"],
     ["attackPct", "攻擊", "%", [3, 6, 9, 12], 9, "attack"],
-    ["baseAttack", "基礎攻擊力", "點", [], 10, "attack"],
+    ["baseAttack", "基礎攻擊力", "點", [2, 4, 8, 16], 10, "attack"],
     ["mainStatPct", "主屬", "%", [3, 6, 9, 12], 9, "stats"],
-    ["baseMainStat", "基礎主屬", "點", [], 10, "stats"],
+    ["baseMainStat", "基礎主屬", "點", [2, 4, 8, 16], 10, "stats"],
     ["subStatPct", "副屬", "%", [3, 6, 9, 12], 9, "stats"],
-    ["baseSubStat", "基礎副屬", "點", [], 10, "stats"],
+    ["baseSubStat", "基礎副屬", "點", [2, 4, 8, 16], 10, "stats"],
     ["allStatPct", "全屬", "%", [3, 6, 9, 12], 9, "stats"],
     ["critRatePct", "爆擊率", "%", [3, 6, 9, 12], 9, "critical"],
     ["critMinPct", "最小爆傷", "%", [1, 3, 5, 15], 5, "critical"],
@@ -95,7 +97,7 @@ const MapleCalc = (() => {
 
   function createEmptyState() {
     return {
-      schemaVersion: 1,
+      schemaVersion: SCHEMA_VERSION,
       character: {
         name: "我的冒險家",
         totalMainStat: 1,
@@ -304,8 +306,8 @@ const MapleCalc = (() => {
     const errors = inspectPayload(state);
     if (errors.length) return { ok: false, errors };
     if (!isRecord(state)) return { ok: false, errors: ["設定檔必須是完整的資料物件。"] };
-    if (!hasOwn(state, "schemaVersion") || state.schemaVersion !== 1) {
-      errors.push("設定檔版本不受支援，必須使用第 1 版。");
+    if (!hasOwn(state, "schemaVersion") || state.schemaVersion !== SCHEMA_VERSION) {
+      errors.push(`計算資料必須使用第 ${SCHEMA_VERSION} 版格式。`);
     }
     const character = recordField(state, "character", "角色", errors);
     if (character) {
@@ -383,6 +385,16 @@ const MapleCalc = (() => {
     return { ok: errors.length === 0, errors };
   }
 
+  function readSupportedRecords(records, definitions) {
+    return Object.fromEntries(definitions.map(({ id, fields = EQUIPMENT_FIELDS }) => {
+      const item = hasOwn(records, id) ? records[id] : {};
+      if (!isRecord(item)) return [id, item];
+      return [id, Object.fromEntries(fields.map((field) => [
+        field, hasOwn(item, field) ? item[field] : 0,
+      ]))];
+    }));
+  }
+
   function parseProfile(textOrObject) {
     let input = textOrObject;
     if (typeof input === "string") {
@@ -394,6 +406,17 @@ const MapleCalc = (() => {
       } catch {
         return { ok: false, errors: ["設定檔不是有效的 JSON 格式。"] };
       }
+    }
+    const errors = inspectPayload(input);
+    if (errors.length) return { ok: false, errors };
+    if (isRecord(input) && hasOwn(input, "schemaVersion") && Number.isInteger(input.schemaVersion) && input.schemaVersion > 0
+      && input.schemaVersion !== SCHEMA_VERSION) {
+      input = {
+        ...input,
+        schemaVersion: SCHEMA_VERSION,
+        ...(isRecord(input.equipment) ? { equipment: readSupportedRecords(input.equipment, EQUIPMENT_SLOTS) } : {}),
+        ...(isRecord(input.sources) ? { sources: readSupportedRecords(input.sources, SOURCES) } : {}),
+      };
     }
     const validation = validateState(input);
     if (!validation.ok) return validation;

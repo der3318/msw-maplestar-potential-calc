@@ -73,6 +73,7 @@ test("公開裝備格位、圖示與額外來源符合約定", () => {
     ["badge", "胸章", 0, 0], ["hat", "帽子", 0, 1],
     ["emblem", "副武 1", 0, 2], ["heart", "心臟", 0, 4],
     ["medal", "勳章", 1, 0], ["face", "臉飾", 1, 1],
+    ["title", "稱號", 1, 2],
     ["ring3", "戒指 3", 1, 3], ["ring4", "戒指 4", 1, 4],
     ["pocket", "口袋", 2, 0], ["eye", "眼飾", 2, 1],
     ["earrings", "耳環", 2, 3], ["shoulder", "肩膀", 2, 4],
@@ -81,6 +82,7 @@ test("公開裝備格位、圖示與額外來源符合約定", () => {
     ["shield", "副武 2", 3, 4], ["gloves", "手套", 4, 0],
     ["bottom", "褲裙", 4, 1], ["belt", "腰帶", 4, 2],
     ["ring1", "戒指 1", 4, 3], ["ring2", "戒指 2", 4, 4],
+    ["totem", "圖騰", 5, 0],
     ["shoes", "鞋子", 5, 2],
   ]);
   for (const slot of EQUIPMENT_SLOTS) {
@@ -90,10 +92,9 @@ test("公開裝備格位、圖示與額外來源符合約定", () => {
     ["set", "套裝效果", ["baseAttack", "attackPct", "allStatPct"]],
     ["pets", "寵物與寵裝", ["baseAttack", "attackPct", "allStatPct"]],
     ["collection", "圖鑑", ["baseAttack", "attackPct", "allStatPct"]],
-    ["title", "稱號", ["baseAttack", "attackPct", "allStatPct"]],
     ["skills", "技能與增益", ["baseAttack", "attackPct"]],
     ["blessing", "精靈／女皇祝福", ["baseAttack"]],
-    ["link", "傳授", ["attackPct"]],
+    ["link", "傳授", ["baseAttack", "attackPct", "allStatPct"]],
     ["other", "其他來源", ["baseAttack", "attackPct", "allStatPct"]],
   ]);
 });
@@ -105,11 +106,11 @@ test("公開潛能涵蓋四組效果、單位、預設與自訂數值", () => {
     ["bossDamagePct", "BOSS 攻擊力", "%", [10, 20, 30, 40], 30, "boss"],
     ["ignoreDefensePct", "無視防禦", "%", [15, 30, 35, 40], 30, "boss"],
     ["attackPct", "攻擊", "%", [3, 6, 9, 12], 9, "attack"],
-    ["baseAttack", "基礎攻擊力", "點", [], 10, "attack"],
+    ["baseAttack", "基礎攻擊力", "點", [2, 4, 8, 16], 10, "attack"],
     ["mainStatPct", "主屬", "%", [3, 6, 9, 12], 9, "stats"],
-    ["baseMainStat", "基礎主屬", "點", [], 10, "stats"],
+    ["baseMainStat", "基礎主屬", "點", [2, 4, 8, 16], 10, "stats"],
     ["subStatPct", "副屬", "%", [3, 6, 9, 12], 9, "stats"],
-    ["baseSubStat", "基礎副屬", "點", [], 10, "stats"],
+    ["baseSubStat", "基礎副屬", "點", [2, 4, 8, 16], 10, "stats"],
     ["allStatPct", "全屬", "%", [3, 6, 9, 12], 9, "stats"],
     ["critRatePct", "爆擊率", "%", [3, 6, 9, 12], 9, "critical"],
     ["critMinPct", "最小爆傷", "%", [1, 3, 5, 15], 5, "critical"],
@@ -123,7 +124,7 @@ test("公開潛能涵蓋四組效果、單位、預設與自訂數值", () => {
 
 test("空白設定結構完整，但不偷偷補足零基礎攻擊力", () => {
   const state = createEmptyState();
-  assert.equal(state.schemaVersion, 1);
+  assert.equal(state.schemaVersion, 2);
   assert.deepEqual(state.character, {
     name: "我的冒險家", totalMainStat: 1, totalSubStat: 1,
     damagePct: 0, bossDamagePct: 0, ignoreDefensePct: 0,
@@ -219,13 +220,12 @@ test("範例設定有效且預設換潛能可直接重算", () => {
 
 test("v1.0.0 範例不穿副武，指定來源採用更新後的數值", () => {
   const state = createDefaultState();
-  for (const id of ["emblem", "shield"]) {
+  for (const id of ["emblem", "shield", "title", "totem"]) {
     assert.ok(Object.values(state.equipment[id]).every((value) => value === 0));
   }
   assert.equal(state.sources.set.allStatPct, 0);
-  for (const id of ["collection", "title"]) {
-    assert.ok(Object.values(state.sources[id]).every((value) => value === 0));
-  }
+  assert.ok(Object.values(state.sources.collection).every((value) => value === 0));
+  assert.equal("title" in state.sources, false);
   assert.deepEqual(state.sources.skills, { baseAttack: 30, attackPct: 0 });
   assert.deepEqual(state.sources.blessing, { baseAttack: 20 });
 });
@@ -284,7 +284,7 @@ test("基準輸出完整且傷害指數不混入武器係數或技能倍率", ()
   assert.equal(Object.keys(result.totals).length, 7);
 });
 
-test("所有裝備與支援來源精確加總，祝福與傳授不混用欄位", () => {
+test("所有裝備與支援來源精確加總，未支援欄位不納入", () => {
   const state = fixture();
   EQUIPMENT_SLOTS.forEach(({ id }, index) => {
     state.equipment[id] = {
@@ -302,20 +302,22 @@ test("所有裝備與支援來源精確加總，祝福與傳授不混用欄位",
     }
   });
   state.sources.blessing.attackPct = 999;
-  state.sources.link.baseAttack = 999;
+  state.sources.link.mainStatPct = 999;
   state.sources.skills.allStatPct = 999;
   const { totals } = success(calculateBaseline(state));
   assert.deepEqual(calculateTotals(state), { ok: true, totals });
-  near(totals.baseAttack, 101.625);
-  near(totals.attackPct, 35.1);
-  near(totals.mainStatPct, 13.8);
-  near(totals.subStatPct, 9.2);
-  near(totals.allStatPct, 15.9);
-  near(totals.effectiveMainStatPct, 29.7);
-  near(totals.effectiveSubStatPct, 25.1);
+  near(totals.baseAttack, 112.75);
+  near(totals.attackPct, 38.25);
+  near(totals.mainStatPct, 16.25);
+  near(totals.subStatPct, 325 / 30);
+  near(totals.allStatPct, 17.625);
+  near(totals.effectiveMainStatPct, 33.875);
+  near(totals.effectiveSubStatPct, 325 / 30 + 17.625);
   const cleaned = success(parseProfile(state)).state;
   assert.equal("attackPct" in cleaned.sources.blessing, false);
-  assert.equal("baseAttack" in cleaned.sources.link, false);
+  assert.equal("mainStatPct" in cleaned.sources.link, false);
+  assert.equal(cleaned.sources.link.baseAttack, 6.75);
+  assert.equal(cleaned.sources.link.allStatPct, 3);
   assert.equal("allStatPct" in cleaned.sources.skills, false);
 });
 
@@ -801,7 +803,7 @@ test("匯入只回傳白名單欄位，無害未知資料不會流入設定", ()
   state.character.unknown = "未知角色欄位";
   state.equipment.weapon.unknown = 123;
   state.equipment.unknown = { baseAttack: 999 };
-  state.sources.link.baseAttack = 999;
+  state.sources.link.mainStatPct = 999;
   state.sources.unknown = { baseAttack: 999 };
   state.extras.unknown = true;
   state.boss.unknown = 999;
@@ -845,11 +847,11 @@ test("缺少任何必要角色、裝備、來源或設定欄位都拒絕整份�
   }
 });
 
-test("無效格式、未知版本、字串數字與非有限值不會套用部分預設", () => {
+test("無效格式、版本號、字串數字與非有限值不會套用部分預設", () => {
   for (const input of [undefined, null, 42, [], {}, "", "{", "null", "[]", "{}", "true"]) {
     rejected(parseProfile(input));
   }
-  for (const schemaVersion of [0, 2, -1, "1", null]) {
+  for (const schemaVersion of [0, -1, 1.5, "1", "2", null]) {
     const state = fixture();
     state.schemaVersion = schemaVersion;
     rejected(parseProfile(state));

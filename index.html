@@ -7,9 +7,9 @@
   <meta name="description" content="楓星潛能分析計算器：輸入裝備與角色面板，比較潛能替換對打王期望 DPS 的影響。">
   <title>楓星 · 潛能研究室</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=1.0.0">
-  <script src="calculator.js?v=1.0.0" defer></script>
-  <script src="app.js?v=1.0.0" defer></script>
+  <link rel="stylesheet" href="styles.css?v=202612011426">
+  <script src="calculator.js?v=202612011426" defer></script>
+  <script src="app.js?v=202612011426" defer></script>
 </head>
 <body>
   <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -40,6 +40,8 @@
       <symbol id="i-bottom" viewBox="0 0 48 48"><path d="M12 5h24l3 37H26l-2-19-3 19H8Z" fill="url(#blue)" stroke="#7c919d" stroke-width="2"/><path d="M12 7h24v6H12Z" fill="url(#gold)" stroke="#b59b6e" stroke-width="1.5"/><path d="M26 13v6m-15 17h10m5 0h12" stroke="#d0e2e1" stroke-width="2"/></symbol>
       <symbol id="i-belt" viewBox="0 0 48 48"><path d="M4 16c11 4 29 4 40 0v16c-11 4-29 4-40 0Z" fill="#b9a184" stroke="#8e7e6a" stroke-width="2"/><rect x="16" y="17" width="17" height="19" rx="3" fill="url(#gold)" stroke="#a68c58" stroke-width="2"/><rect x="21" y="22" width="7" height="9" rx="1" fill="#a58b6d"/><path d="M25 26h8" stroke="#fff0b8" stroke-width="2"/><circle cx="10" cy="25" r="1.5" fill="#806d55"/></symbol>
       <symbol id="i-shoes" viewBox="0 0 48 48"><path d="m11 5 13 2-2 20 13 5c5 2 6 8 1 10H7V29Z" fill="url(#rose)" stroke="#a98070" stroke-width="2"/><path d="M8 36h30v7H6Z" fill="#b29974" stroke="#948163" stroke-width="2"/><path d="m10 6 15 2-1 7-15-2Z" fill="url(#gold)" stroke="#b29a68" stroke-width="1.5"/><path d="m18 20 7 1m-8 5 7 2m-4 4 7 2" stroke="#fbe5c8" stroke-width="2"/></symbol>
+      <symbol id="i-title" viewBox="0 0 48 48"><path d="m5 17 10-3v20L5 38l3-11Zm38 0-10-3v20l10 4-3-11Z" fill="url(#rose)" stroke="#a98070" stroke-width="2"/><rect x="11" y="12" width="26" height="22" rx="3" fill="url(#gold)" stroke="#a98752" stroke-width="2"/><path d="m16 13-2-8 7 4 3-6 3 6 7-4-2 8Z" fill="url(#gold)" stroke="#a98752" stroke-width="1.5"/><path d="M17 21h14m-11 5h8" stroke="#94733d" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="33" r="4" fill="url(#mint)" stroke="#849a72" stroke-width="1.5"/></symbol>
+      <symbol id="i-totem" viewBox="0 0 48 48"><path d="M16 8h16l4 31H12Z" fill="#c6a174" stroke="#8e6e49" stroke-width="2"/><path d="m8 10 5-6 11 4 11-4 5 6-7 7H15Z" fill="url(#gold)" stroke="#a98752" stroke-width="2"/><path d="m16 20 8 3 8-3v10l-8 5-8-5Z" fill="url(#mint)" stroke="#75975b" stroke-width="1.5"/><path d="m18 24 3 2m9-2-3 2m-6 4h6" stroke="#506c3b" stroke-width="2" stroke-linecap="round"/><rect x="9" y="38" width="30" height="6" rx="2" fill="url(#gold)" stroke="#a98752" stroke-width="2"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M5 16v4h14v-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -85,8 +87,8 @@
             <span id="equipment-count" class="tiny-badge">—</span>
           </div>
           <div id="equipment-grid" class="equipment-grid" role="group" data-view="icon" data-transitioning="false" aria-label="裝備部位，支援方向鍵移動"></div>
-          <section class="slot-editor" aria-labelledby="slot-title">
-            <div class="slot-editor-heading"><div><span class="selected-dot"></span><h3 id="slot-title">武器</h3></div><span>目前數值</span></div>
+          <section class="slot-editor" aria-labelledby="slot-editor-title">
+            <div class="slot-editor-heading"><div><span class="selected-dot"></span><h3 id="slot-editor-title">武器</h3></div><span>目前數值</span></div>
             <div id="slot-fields" class="slot-fields"></div>
           </section>
           <p class="panel-footnote equipment-note">依目前裝備與常駐狀態填寫；物理填物攻，魔法填魔攻。</p>

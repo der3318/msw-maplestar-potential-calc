@@ -316,7 +316,7 @@
 
   function renderSlotEditor() {
     const slot = slotById.get(ui.slot);
-    $("slot-title").textContent = slot.label;
+    $("slot-editor-title").textContent = slot.label;
     $("slot-fields").replaceChildren(...equipmentFields.map((field) =>
       numericField(field.label, `equipment.${slot.id}.${field.id}`, field.unit, `slot-input-${field.id}`)));
     fillBoundInputs($("slot-fields"));
@@ -507,7 +507,7 @@
     $("builder-value").value = Number.isFinite(ui.builderValue) ? String(ui.builderValue) : "";
     $("builder-lines").value = Number.isFinite(ui.builderLines) ? String(ui.builderLines) : "";
     $("builder-presets").replaceChildren(...effect.values.map((value) => {
-      const button = element("button", "", `${value}%`);
+      const button = element("button", "", `${value}${effect.unit}`);
       button.type = "button";
       button.dataset.preset = String(value);
       button.setAttribute("aria-pressed", String(value === ui.builderValue));
@@ -727,7 +727,7 @@
     container.dataset.mode = "matrix";
     const values = effect.values.map((value) => ({ value, custom: false }));
     values.push({ value: ui.individualCustomValue, custom: true });
-    const counts = Array.from({ length: 7 }, (_, index) => index === 0 || ui.range === "positive" ? index : -index);
+    const counts = Array.from({ length: 6 }, (_, index) => (index + 1) * (ui.range === "positive" ? 1 : -1));
     const table = element("table", "effect-table");
     const caption = element("caption", "effect-table-caption", "DPS 變化（相較目前角色）");
     const thead = element("thead");
@@ -904,7 +904,7 @@
         return;
       }
       replaceState(parsed.state);
-      notify("角色、裝備、BOSS 與試算方案已完整匯入。");
+      notify("可用欄位已完整匯入。");
     } catch (error) {
       notify("無法讀取匯入檔案，請確認檔案可存取且是有效的角色 JSON。", true);
       console.error("匯入檔案失敗：", error);
